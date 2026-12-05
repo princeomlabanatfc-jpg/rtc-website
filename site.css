@@ -141,3 +141,9 @@ a[href], button, [onclick] { cursor: pointer; }
 @media(max-width:768px){.hd,#about .ap h2{font-size:clamp(1.55rem,6vw,2.25rem)}#about .aout{padding:1rem}#about .alft{display:block;position:static;width:100%;height:12rem;padding:0}#about .ap>img,#stats{display:none}#about .ap[data-img="3"]{display:block}.sec{padding-block:2.4rem}}
 @media(prefers-reduced-motion:reduce){.intro-mark{display:none}.ribbon>div{animation:none}.ribbon{overflow:auto}.ribbon [aria-hidden]{display:none}}
 .rtc-icon {width:1.1em;height:1.1em;display:inline-block;vertical-align:-.14em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ba-after {width:100%;height:100%}
+.ba-label.overlay-caption {left:1rem;right:auto;background:#181711dd;color:white}
+.ba-label.base-caption {right:1rem;background:#181711dd;color:white;z-index:1}
+#inquiry .iqf {padding:clamp(1rem,2vw,1.8rem)}
+#inquiry .iqf .fg {margin-bottom:.55rem}
+#inquiry .iqf textarea {min-height:4rem}

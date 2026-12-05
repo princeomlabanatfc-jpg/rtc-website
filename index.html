@@ -1679,12 +1679,12 @@ transform:translateY(30px);}
       <img src="images/events/hall-after.webp" alt="Illustration of a banquet hall dressed for dinner" width="1530" height="506" loading="lazy" decoding="async" class="ba-img">
       <div class="ba-after" id="baAfter">
         <img src="images/events/hall-before.webp" alt="Illustration of the hall before setup" width="1530" height="506" loading="lazy" decoding="async">
-        <span class="ba-label after">Before RTC Setup ✦</span>
+        <span class="ba-label overlay-caption">Before RTC Setup</span>
       </div>
       <div class="ba-slider" id="baSlider">
         <div class="ba-btn">⇔</div>
       </div>
-      <span class="ba-label before">After</span>
+      <span class="ba-label base-caption">After RTC Setup</span>
     </div>
     <div class="tc rv" style="margin-top:2rem">
       <a href="#inquiry" class="bg">Book Your Event ✦</a>
@@ -1867,7 +1867,7 @@ transform:translateY(30px);}
 
     </div>
   </div>
-  <div class="wdts" id="wdts"><div class="wdt ac"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div></div>
+  <div class="wdts" id="wdts"><div class="wdt ac"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div><div class="wdt"></div></div>
 </section>
 <div class="sdiv"></div>
 <div class="sdiv"></div>
@@ -3060,7 +3060,7 @@ function _initInquiryCoinRow(){var sess=AUTH.sess();var row=document.getElementB
 
   function setPos(pct){
     pct=Math.max(5,Math.min(95,pct));
-    after.style.width=pct+'%';
+    after.style.clipPath='inset(0 '+(100-pct)+'% 0 0)';
     slider.style.left=pct+'%';
   }
   setPos(50);
