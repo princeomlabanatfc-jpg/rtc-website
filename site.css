@@ -247,3 +247,7 @@ dialog.sound-choice {position:fixed;inset:0;margin:auto;text-align:center;width:
 .film-navigation button:disabled {opacity:.35}
 /* Leave room for the final film to align at the start like the first nine. */
 .film-rail::after {content:"";flex:0 0 max(0px,calc(100% - min(73vw,16.5rem) - 1rem));pointer-events:none}
+
+.event-film {position:relative}
+.film-play {position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:1;width:3rem;height:3rem;border-radius:50%;border:1px solid #ead7ab;background:#201e19df;color:#fff3d9;font-size:1.25rem;cursor:pointer}
+.film-play[hidden] {display:none}

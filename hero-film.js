@@ -200,88 +200,110 @@
   let userPaused = null;
   let generation = 0;
   let settleTimer;
-  function attach(video) {
-    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+  // Keep all native play controls available. Only warm the next film.
+  let prepared = null;
+  function release(video) {
+    if (!video || video === current || video === prepared) return;
+    video.preload = 'none';
+    video.load();
   }
-  function deactivate() {
-    ++generation;
+  function prepareNext() {
+    const index = current ? videos.indexOf(current) + 1 : 0;
+    const upcoming = photosReady && near && !document.hidden && !navigator.connection?.saveData
+      ? videos[index] : null;
+    if (upcoming === prepared) return;
+    const old = prepared;
+    prepared = upcoming;
+    release(old);
+    if (prepared && prepared.paused) prepared.preload = 'metadata';
+  }
+  function activate(video) {
     const old = current;
-    current = null;
-    if (old) old.pause();
+    current = video;
+    ++generation;
+    if (old && old !== video) {
+      old.pause();
+      release(old);
+    }
+    prepareNext();
   }
   function selectedVideo() {
     const left = rail.getBoundingClientRect().left;
     return videos.reduce((best, video) => Math.abs(video.getBoundingClientRect().left-left)
       < Math.abs(best.getBoundingClientRect().left-left) ? video : best);
   }
-  function selectFilm() {
-    if (!inView || !photosReady || document.hidden || soundDialog.open) { deactivate(); return; }
-    const video = selectedVideo();
-    if (video === current) return;
-    if (current && current !== video) userPaused = null;
-    deactivate();
-    current = video;
-    attach(video);
-    if (video === userPaused) return;
-    video.muted = !window.rtcSoundEnabled;
+  function start(video) {
+    activate(video);
     const token = generation;
+    video.muted = !window.rtcSoundEnabled;
     video.play().catch(error => {
       if (error.name !== 'NotAllowedError' || generation !== token || video.muted) return;
       video.muted = true;
       video.play().catch(() => {});
     });
   }
-  videos.forEach(video => {
-    video.addEventListener('pause', () => { if (current === video && video.paused) userPaused = video; });
-    video.addEventListener('play', () => {
-      if (current !== video) { deactivate(); current = video; }
+  function selectFilm(fromScroll = false) {
+    if (!inView || document.hidden || soundDialog.open) {
+      if (current) activate(null);
+      return;
+    }
+    if (!photosReady || (current && !fromScroll)) return;
+    const video = selectedVideo();
+    if (video === current || video === userPaused) return;
+    userPaused = null;
+    start(video);
+  }
+  videos.forEach((video, index) => {
+    const card = cards[index];
+    const playButton = document.createElement('button');
+    playButton.type = 'button';
+    playButton.className = 'film-play';
+    playButton.textContent = '▶';
+    playButton.setAttribute('aria-label', 'Play event film ' + (index + 1));
+    card.insertBefore(playButton, video);
+    playButton.addEventListener('click', () => {
+      clearTimeout(settleTimer);
       userPaused = null;
+      start(video);
+    });
+    video.addEventListener('play', () => { playButton.hidden = !video.paused; });
+    for (const event of ['pause','emptied','ended']) {
+      video.addEventListener(event, () => { playButton.hidden = !video.paused; });
+    }
+    video.addEventListener('pause', () => {
+      if (current === video && video.paused && !video.ended) userPaused = video;
+    });
+    video.addEventListener('play', () => {
+      if (video.paused) return;
+      clearTimeout(settleTimer);
+      if (current !== video) activate(video);
+      userPaused = null;
+    });
+    video.addEventListener('ended', () => {
+      const following = videos[index + 1];
+      if (current !== video || !following || document.hidden || !inView) return;
+      const box = following.getBoundingClientRect();
+      const viewport = rail.getBoundingClientRect();
+      if (box.left < viewport.left || box.right > viewport.right + 1) {
+        rail.scrollBy({left:box.left - viewport.left, behavior:'instant'});
+      }
+      start(following);
     });
   });
   rail.addEventListener('scroll', () => {
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(selectFilm, 120);
+    settleTimer = setTimeout(() => selectFilm(true), 150);
   }, {passive:true});
-  soundDialog.addEventListener('close', selectFilm);
+  soundDialog.addEventListener('close', () => selectFilm());
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     selectFilm();
   }, {threshold:0.25}).observe(rail);
-
-  // Prepare only the lightweight MP4 headers, one at a time, near the film strip.
-  let cursor = 0, warming = false;
-  async function warmFilms() {
-    if (warming || !photosReady || !near || document.hidden || navigator.connection?.saveData) return;
-    warming = true;
-    while (cursor < videos.length && near && !document.hidden) {
-      const video = videos[cursor++];
-      if (video.readyState >= 1 || video === current) continue;
-      await new Promise(resolve => {
-        const finish = () => {
-          clearTimeout(timer);
-          video.removeEventListener('loadedmetadata', finish);
-          video.removeEventListener('error', finish);
-          if (video !== current && video.paused) {
-            video.removeAttribute('src');
-            video.preload = 'none';
-            video.load();
-          }
-          resolve();
-        };
-        const timer = setTimeout(finish, 7000);
-        video.addEventListener('loadedmetadata', finish);
-        video.addEventListener('error', finish);
-        video.preload = 'metadata';
-        attach(video);
-      });
-    }
-    warming = false;
-  }
   new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting;
-    warmFilms();
+    prepareNext();
   }, {rootMargin:'350px 0px'}).observe(rail);
-  document.addEventListener('visibilitychange', () => { selectFilm(); warmFilms(); });
+  document.addEventListener('visibilitychange', () => { selectFilm(); prepareNext(); });
   async function loadPhotos() {
     photoPhaseStarted = true;
     const jobs = new Map();
@@ -306,7 +328,7 @@
     await Promise.all([worker(),worker(),worker()]);
     photosReady = true;
     selectFilm();
-    warmFilms();
+    prepareNext();
   }
   let started = false;
   function startPhotos() {
