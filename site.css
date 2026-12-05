@@ -2,8 +2,8 @@
 @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 100 900; font-display: swap; src: url('assets/playfair-display/playfair-display-latin-wght-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('assets/cormorant-garamond/cormorant-garamond-latin-wght-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('assets/montserrat/montserrat-latin-wght-normal.woff2') format('woff2'); }
-html { scroll-padding-top: 110px; }
-:root { --ub-h: 30px; }
+html { scroll-padding-top: 80px; }
+:root { --ub-h: 0px; }
 #ub { height: var(--ub-h); padding: 0; display: grid; place-items: center; }
 #ub a { color: #f1d494; font: 600 .75rem var(--fu); letter-spacing: .04em; }
 #nav { background: var(--bk); border-bottom: 1px solid #a783443d; }
@@ -214,3 +214,13 @@ dialog.sound-choice {position:fixed;inset:0;margin:auto;text-align:center;width:
 @keyframes rtc-bars{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 @keyframes rtc-dialog{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.sound-bars i,.sound-choice[open]{animation:none}}
+
+.paired-actions {display:flex;gap:.65rem;align-items:stretch;justify-content:center;margin-top:1.5rem}
+.paired-actions > a {display:inline-flex;justify-content:center;align-items:center;min-height:44px;white-space:nowrap}
+.guarantee-heading {display:flex;align-items:center;gap:.7rem;margin-bottom:.9rem}
+.guarantee-heading > * {margin:0}
+@media(max-width:600px){
+  .paired-actions {gap:.35rem}
+  .paired-actions > a {padding:.65rem .55rem;font-size:.63rem;letter-spacing:.055em}
+  .faq-cta-box {padding-inline:.75rem}
+}

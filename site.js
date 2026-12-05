@@ -140,7 +140,7 @@ document.querySelectorAll('.rv,.rvl,.rvr,.stg').forEach(el=>ro.observe(el));
 /* ═══════════════════════════════════════
    TASTING SLIDESHOW
 ═══════════════════════════════════════ */
-let tIdx=0;const tSlides=[document.getElementById('ts0'),document.getElementById('ts1'),document.getElementById('ts2')].filter(Boolean);
+let tIdx=0;const tSlides=[document.getElementById('ts0'),document.getElementById('ts2')].filter(Boolean);
 if(tSlides.length)setInterval(()=>{tSlides[tIdx].classList.remove('ac');tIdx=(tIdx+1)%tSlides.length;tSlides[tIdx].classList.add('ac');},3200);
 
 /* ═══════════════════════════════════════
@@ -216,7 +216,7 @@ function getBotReply(msg){
   if(['wedding','shaadi','vivah','marriage'].some(g=>m.includes(g)))return `💍 Wedding Packages:\n\n• Platinum – ₹1699 (3 Live Counters)\n• Diamond – ₹1499\n• Gold – ₹1299 ⭐ Popular\n• Silver – ₹1099\n• Regular – ₹899\n\n✅ All 100% vegetarian!`;
   if(['price','cost','rate','how much','package','budget'].some(g=>m.includes(g)))return `💰 Packages:\nRegular ₹899 | Silver ₹1099\nGold ₹1299⭐ | Diamond ₹1499\nPlatinum ₹1699\n\nAll 100% veg & customisable!`;
   if(['tasting','taste','free','sample'].some(g=>m.includes(g)))return `🍽️ FREE TASTING available!\n\n• Prior appointment required\n• For weddings & large events\n• Sample from 700+ veg menu\n\n📞 98250 95714`;
-  if(['contact','phone','call','number','whatsapp'].some(g=>m.includes(g)))return `📞 RTC Contacts:\n\n+91 98250 95714\n+91 98980 77416\nroccothecatering2019@gmail.com\n📸 Instagram: @rtc_since_2014`;
+  if(['contact','phone','call','number','whatsapp'].some(g=>m.includes(g)))return `📞 RTC Contacts:\n\n+91 98250 95714\n+91 98980 77416\n📸 Instagram: @rtc_since_2014`;
   if(['gujarati','dhokla','undhiyu'].some(g=>m.includes(g)))return `🟡 Gujarati Specialties:\nUndhiyu • Kadhi • Dhokla • Khaman • Khandvi • Patra • Shrikhand • Thali + 30 more!\n\n🌱 Jain menu also available!`;
   if(['live','counter','station'].some(g=>m.includes(g)))return `🔥 15 Live Counters:\nItalian · Chinese · Mexican · Thai · Hungarian · Wraps · Pizza · Mongolian · BBQ · Amritsari · Mughlai · Jalebi · Chaat · Mocktail · Ice Cream Roll!`;
   if(['jain','no onion','no garlic'].some(g=>m.includes(g)))return `🌱 Complete Jain Menus!\n✅ No onion, no garlic, no roots\n✅ All cuisines available in Jain\n✅ Separate preparation`;
@@ -284,7 +284,7 @@ inquiryForm.addEventListener('submit', event => {
 
   const details = [
     ['Name', inquiryValue('fN')], ['Phone', inquiryValue('fP')], ['Email', inquiryValue('fE')],
-    ['Event', inquiryValue('fEv')], ['Guests', inquiryValue('fG')], ['Date', inquiryValue('fD')],
+    ['Event', inquiryValue('fEv')], ['Guests', inquiryValue('fG')], ['Date', inquiryValue('fD')], ['Time of day', inquiryValue('fTime')],
     ['Package', inquiryValue('fPk')], ['Notes', notes]
   ];
   const message = ['RTC catering inquiry', ...details.filter(([,value]) => value).map(([label,value]) => label + ': ' + value)].join('\n');
@@ -307,13 +307,7 @@ document.getElementById('edit-inquiry').addEventListener('click', editInquiry);
 
 function selPkg(pkg){if(inquiryForm.hidden) editInquiry();const el=document.getElementById('fPk');if(el)el.value=pkg;document.getElementById('inquiry').scrollIntoView({behavior:'smooth'});showToast(`${pkg.split(' ')[0]} package selected! ✦`);}
 
-function sendEmail(){
-  const s=(document.getElementById('eSub').value||'Event Inquiry – RTC Catering').trim();
-  const m=document.getElementById('eMsg');
-  if(!m.value.trim()){shakeEl(m);showToast('Please write your message.');return;}
-  window.location.href=`mailto:roccothecatering2019@gmail.com?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(m.value+'\n\n--- Sent via RTC Website')}`;
-  launchConfetti(40);showToast('✅ Email client opened! Message ready to send.',5000);
-}
+
 
 /* ═══════════════════════════════════════
    MAGNETIC BUTTONS
@@ -453,66 +447,6 @@ document.querySelectorAll('.bg,.bo').forEach(btn=>{
   document.querySelectorAll('.rv,.rvl,.rvr').forEach(function(el){revObs.observe(el);});
   document.querySelectorAll('.sec').forEach(function(el){shimObs.observe(el);});
   document.querySelectorAll('.gold-line-draw').forEach(function(el){lineObs.observe(el);});
-})();
-
-/* ── BEFORE/AFTER SLIDER ── */
-(function(){
-  var wrap=document.getElementById('baWrap');
-  var after=document.getElementById('baAfter');
-  var slider=document.getElementById('baSlider');
-  if(!wrap||!after||!slider)return;
-
-  function setPos(pct){
-    pct=Math.max(5,Math.min(95,pct));
-    slider.setAttribute('aria-valuenow', String(Math.round(pct)));
-    after.style.clipPath='inset(0 '+(100-pct)+'% 0 0)';
-    slider.style.left=pct+'%';
-  }
-  slider.tabIndex = 0;
-  slider.setAttribute('role', 'slider');
-  slider.setAttribute('aria-label', 'Compare event setup');
-  slider.setAttribute('aria-valuemin', '5');
-  slider.setAttribute('aria-valuemax', '95');
-  slider.addEventListener('keydown', event => {
-    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-    event.preventDefault();
-    const current = Number(slider.getAttribute('aria-valuenow'));
-    setPos(event.key === 'Home' ? 5 : event.key === 'End' ? 95 : current + (event.key === 'ArrowRight' ? 5 : -5));
-  });
-  setPos(50);
-
-  var dragging=false;
-  function getX(e){return e.touches?e.touches[0].clientX:e.clientX;}
-  function onMove(e){
-    if(!dragging)return;
-    e.preventDefault();
-    var rect=wrap.getBoundingClientRect();
-    var pct=(getX(e)-rect.left)/rect.width*100;
-    setPos(pct);
-  }
-  slider.addEventListener('mousedown',function(){dragging=true;});
-  slider.addEventListener('touchstart',function(){dragging=true;},{passive:true});
-  wrap.addEventListener('mousemove',onMove);
-  wrap.addEventListener('touchmove',onMove,{passive:false});
-  window.addEventListener('mouseup',function(){dragging=false;});
-  window.addEventListener('touchend',function(){dragging=false;});
-
-  // Auto-animate on first scroll into view
-  var animated=false;
-  var obs=new IntersectionObserver(function(entries){
-    if(entries[0].isIntersecting&&!animated&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      animated=true;
-      var p=90,dir=-1;
-      var ani=setInterval(function(){
-        p+=dir*1.5;
-        setPos(p);
-        if(p<=15){dir=1;}
-        if(p>=85){dir=-1;}
-        if(p>=50&&dir==1){setPos(50);clearInterval(ani);}
-      },16);
-    }
-  },{threshold:0.4});
-  obs.observe(wrap);
 })();
 
 /* ── FAVICON TAB BLINK when user switches tab ── */

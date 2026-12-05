@@ -83,7 +83,7 @@
     }
   }, { threshold: .05 });
   const idleUntil = new WeakMap();
-  const tracks = '.gg,.eg,.pgrid,.mg,.lg,.chef-grid,.tg3-grid,.cg,.faq-list,.wtr,.gfl,.mts,.faq-cats';
+  const tracks = '.gg,.eg,.pgrid,.mg,.lg,.tg3-grid,.cg,.faq-list,.wtr,.gfl,.mts,.faq-cats';
   for (const track of document.querySelectorAll(tracks)) {
     const compact = track.matches('.gfl,.mts,.faq-cats');
     track.classList.add(compact ? 'chip-track' : 'card-track');
@@ -110,7 +110,7 @@
     }, true);
     track.tabIndex = 0;
     track.setAttribute('aria-label', track.closest('section').querySelector('h2').textContent);
-    observer.observe(track);
+    if (!compact) observer.observe(track);
     for (const type of ['wheel','pointerdown','keydown','touchend','pointerup']) {
       track.addEventListener(type, () => idleUntil.set(track, Date.now() + 4000), { passive: true });
     }
