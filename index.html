@@ -1265,7 +1265,7 @@ transform:translateY(30px);}
 {"@type":"Question","name":"How many guests can RTC serve?","acceptedAnswer":{"@type":"Answer","text":"RTC comfortably caters events from 50 to 5000+ guests, maintaining consistent food quality and professional service across all event sizes."}}
 ]}
 </script>
-<link rel="stylesheet" href="site.css?v=film-sequence">
+<link rel="stylesheet" href="site.css?v=event-location">
 </head>
 <body><div class="intro-mark" aria-hidden="true"><span>RTC</span><small>Rocco’s The Catering</small></div>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -1748,6 +1748,18 @@ transform:translateY(30px);}
             <div class="fr"><div class="fg"><label for="fN">Your Name *</label><input type="text" id="fN" required autocomplete="name" maxlength="100" placeholder="Full Name"></div><div class="fg"><label for="fP">Phone Number *</label><input type="tel" id="fP" required autocomplete="tel" maxlength="25" placeholder="+91 XXXXX XXXXX"></div></div>
             <div class="fr"><div class="fg"><label for="fE">Email address (optional)</label><input type="email" id="fE" autocomplete="email" maxlength="254" placeholder="your@email.com"></div><div class="fg"><label for="fEv">Event Type *</label><select id="fEv" required><option value="">Select Event</option><option>Wedding</option><option>Engagement Party</option><option>Anniversary</option><option>Birthday Party</option><option>Corporate Event</option><option>Religious Ceremony</option><option>Conference</option><option>Free Tasting Request</option><option>Other</option></select></div></div>
             <div class="fr"><div class="fg"><label for="fD">Event Date</label><input type="date" id="fD"></div><div class="fg"><label for="fTime">Time of day</label><select id="fTime"><option value="">Select a time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div></div>
+            <div class="fr event-location">
+              <div class="fg location-field">
+                <label for="fState">Event state / UT</label>
+                <input type="text" id="fState" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="state-options" placeholder="Search states" autocomplete="off" spellcheck="false">
+                <ul id="state-options" class="location-options" role="listbox" aria-label="States and union territories" hidden></ul>
+              </div>
+              <div class="fg location-field">
+                <label for="fDistrict">District</label>
+                <input type="text" id="fDistrict" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="district-options" placeholder="Select state first" autocomplete="off" spellcheck="false" disabled>
+                <ul id="district-options" class="location-options" role="listbox" aria-label="Districts" hidden></ul>
+              </div>
+            </div>
             <div class="fr"><div class="fg"><label for="fG">Expected guests *</label><input id="fG" type="number" inputmode="numeric" min="1" step="1" required placeholder="Number of guests"></div><div class="fg"><label for="fPk">Preferred Package</label><select id="fPk"><option value="">Select Package</option><option>Regular – ₹899/plate</option><option>Silver – ₹1099/plate</option><option>Gold – ₹1299/plate</option><option>Diamond – ₹1499/plate</option><option>Platinum – ₹1699/plate</option><option>Custom Package</option></select></div></div>
             <div class="fg" style="margin-bottom:1.5rem"><label for="fM">Additional Requirements</label><textarea id="fM" maxlength="1500" placeholder="Cuisine preferences, Jain menu, live counters..."></textarea></div>
 
@@ -1834,7 +1846,8 @@ transform:translateY(30px);}
 </div>
 
 
-<script src="site.js?v=media-priority" defer></script>
+<script src="site.js?v=event-location" defer></script>
 <script src="hero-film.js?v=film-sequence" defer></script>
+<script src="event-locations.js?v=20261205" defer fetchpriority="low"></script>
 </body>
 </html>

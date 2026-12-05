@@ -261,6 +261,7 @@ inquiryForm.addEventListener('submit', event => {
   const details = [
     ['Name', inquiryValue('fN')], ['Phone', inquiryValue('fP')], ['Email', inquiryValue('fE')],
     ['Event', inquiryValue('fEv')], ['Guests', inquiryValue('fG')], ['Date', inquiryValue('fD')], ['Time of day', inquiryValue('fTime')],
+    ['State / UT', inquiryValue('fState')], ['District', inquiryValue('fDistrict')],
     ['Package', inquiryValue('fPk')], ['Notes', notes]
   ];
   const message = ['RTC catering inquiry', ...details.filter(([,value]) => value).map(([label,value]) => label + ': ' + value)].join('\n');
@@ -273,7 +274,10 @@ inquiryForm.addEventListener('submit', event => {
   document.getElementById('review-title').focus();
 });
 
-inquiryForm.addEventListener('input', event => event.target.setCustomValidity(''));
+for (const id of ['fN', 'fP']) {
+  const input = document.getElementById(id);
+  input.addEventListener('input', () => input.setCustomValidity(''));
+}
 function editInquiry() {
   inquiryReview.hidden = true;
   inquiryForm.hidden = false;
