@@ -6,24 +6,43 @@
     window.rtcSoundEnabled = enabled;
     document.querySelectorAll('video,audio').forEach(media => { media.muted = !enabled; });
   }
-  const saved = sessionStorage.getItem('rtc-sound');
+  let saved = null;
+  try { saved = sessionStorage.getItem('rtc-sound'); } catch {}
+  // Retire credentials created by earlier browser-only accounts on this device.
+  try {
+    localStorage.removeItem('rtcSession');
+    const records = JSON.parse(localStorage.getItem('rtcUsers') || '[]');
+    if (Array.isArray(records) && records.some(record => record && 'password' in record)) {
+      for (const record of records) if (record) delete record.password;
+      localStorage.setItem('rtcUsers', JSON.stringify(records));
+    }
+  } catch {}
+  const draft = document.getElementById('event-review');
+  document.getElementById('copy-review').addEventListener('click', async () => {
+    const status = document.getElementById('copy-status');
+    if (!draft.value.trim()) { draft.focus(); status.textContent = 'Enter your review first.'; return; }
+    try {
+      await navigator.clipboard.writeText(draft.value.trim());
+      status.textContent = 'Copied. Open Google, choose your stars and paste your review.';
+    } catch { draft.select(); status.textContent = 'Your review is selected. Use Copy on your device.'; }
+  });
   setSound(saved === 'on');
   choice.hidden = saved !== null;
   choice.addEventListener('click', event => {
     const value = event.target.dataset.sound;
     if (!value) return;
-    sessionStorage.setItem('rtc-sound', value);
+    try { sessionStorage.setItem('rtc-sound', value); } catch {}
     setSound(value === 'on');
     choice.hidden = true;
     syncFilm();
   });
   document.addEventListener('play', event => {
-    if (event.target instanceof HTMLMediaElement) event.target.muted = !window.rtcSoundEnabled;
+    if (event.target instanceof HTMLMediaElement && !window.rtcSoundEnabled) event.target.muted = true;
   }, true);
   let visible = false;
   function syncFilm() {
     if (visible && !document.hidden && !motion.matches && !navigator.connection?.saveData) {
-      film.play().catch(() => {});
+      film.play().catch(() => { if (!film.muted && visible) { film.muted = true; film.play().catch(() => {}); } });
     } else film.pause();
   }
   new IntersectionObserver(([entry]) => {
@@ -51,11 +70,33 @@
       if (entry.isIntersecting) active.add(entry.target);
       else active.delete(entry.target);
     }
-  }, { threshold: .4 });
+  }, { threshold: .05 });
   const idleUntil = new WeakMap();
-  const tracks = '.gg,.eg,.pgrid,.mg,.lg,.chef-grid,.tg3-grid,.cg,.faq-list';
+  const tracks = '.gg,.eg,.pgrid,.mg,.lg,.chef-grid,.tg3-grid,.cg,.faq-list,.wtr,.faq-trust,.gfl,.mts,.faq-cats';
   for (const track of document.querySelectorAll(tracks)) {
-    track.classList.add('card-track');
+    const compact = track.matches('.gfl,.mts,.faq-cats,.faq-trust');
+    track.classList.add(compact ? 'chip-track' : 'card-track');
+    let drag = null;
+    let suppressClick = false;
+    track.addEventListener('pointerdown', e => {
+      suppressClick = false;
+      if (e.pointerType === 'mouse' && e.button === 0) drag = {x:e.clientX, left:track.scrollLeft};
+    });
+    track.addEventListener('pointermove', e => {
+      if (!drag || !e.buttons) { drag = null; return; }
+      const dx = e.clientX - drag.x;
+      if (!suppressClick && Math.abs(dx) < 6) return;
+      suppressClick = true;
+      track.setPointerCapture(e.pointerId);
+      track.style.scrollSnapType = 'none';
+      track.scrollLeft = drag.left - dx;
+    });
+    const finishDrag = () => { drag = null; track.style.scrollSnapType = ''; };
+    track.addEventListener('pointerup', finishDrag);
+    track.addEventListener('pointercancel', finishDrag);
+    track.addEventListener('click', e => {
+      if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
     track.tabIndex = 0;
     track.setAttribute('aria-label', track.closest('section').querySelector('h2').textContent);
     observer.observe(track);
@@ -76,6 +117,10 @@
       controls.append(button);
     }
     track.after(controls);
+    function updateControls() { controls.hidden = track.scrollWidth <= track.clientWidth + 2; }
+    new ResizeObserver(updateControls).observe(track);
+    new MutationObserver(updateControls).observe(track, {childList:true, subtree:true, attributes:true, attributeFilter:['class','hidden']});
+    updateControls();
   }
   function advance(track, step) {
     const cards = Array.from(track.children).filter(card => card.offsetWidth);
@@ -89,7 +134,7 @@
   setInterval(() => {
     if (motion.matches || document.hidden) return;
     for (const track of active) {
-      if (track.matches(':hover,:focus-within') || Date.now() < (idleUntil.get(track) || 0)) continue;
+      if (track.matches(':focus-within') || Date.now() < (idleUntil.get(track) || 0)) continue;
       advance(track, 1);
     }
   }, 6000);

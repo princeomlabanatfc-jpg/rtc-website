@@ -147,3 +147,42 @@ a[href], button, [onclick] { cursor: pointer; }
 #inquiry .iqf {padding:clamp(1rem,2vw,1.8rem)}
 #inquiry .iqf .fg {margin-bottom:.55rem}
 #inquiry .iqf textarea {min-height:4rem}
+/* Film-led opening, with a complete landscape frame above the mobile copy. */
+#hero {display:flex;align-items:center;min-height:clamp(30rem,56vw,51rem);padding:4rem max(4vw,calc((100vw - 1380px)/2));background:#090e18}
+#hero .hero-media {position:absolute;inset:0;z-index:-1}
+#hero .hero-media video {width:100%;height:100%;object-fit:cover;margin:0}
+#hero .hero-media::after {display:block;height:100%;background:linear-gradient(90deg,#080e17e8,rgba(8,14,23,.57) 38%,transparent 75%)}
+.hero-copy {width:min(40%,36rem)}
+.intro-mark {background:radial-gradient(ellipse at 50% 45%,#29261d,#111310 68%);animation:intro-exit 2.45s both;pointer-events:none}
+.intro-mark span {color:#e1c58a;font:500 clamp(3.8rem,9vw,7rem)/1 var(--fd);letter-spacing:-.055em}
+.intro-mark small {margin-top:.9rem;text-transform:uppercase;font:500 .7rem var(--fu);letter-spacing:.26em}
+.intro-mark::after {content:"";width:5rem;height:1px;background:#d2b37a;justify-self:center;margin-top:1.4rem;animation:brand-line 1.75s ease both}
+@keyframes brand-line {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes intro-exit {0%,77%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(max-width:768px){#hero{min-height:0;padding:clamp(10.4rem,51vw,24rem) 1.35rem 1.7rem}#hero .hero-media video{height:auto;aspect-ratio:16/9;object-fit:contain}#hero .hero-media::after{height:56.25vw;background:linear-gradient(transparent 55%,#090e18)}.hero-copy{width:100%}}
+@media(prefers-reduced-motion:reduce){.intro-mark{display:none}}
+*::-webkit-scrollbar:horizontal {height:3px}
+.card-track,.chip-track {scrollbar-width:thin;scrollbar-color:#937b4c transparent;user-select:none}
+.card-track::-webkit-scrollbar,.chip-track::-webkit-scrollbar {height:3px}
+.chip-track {display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;gap:.55rem;scroll-snap-type:x proximity}
+.chip-track>* {flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+.chip-track+.track-controls {margin:.25rem 0 .65rem}
+.track-controls button {min-width:40px;min-height:36px}
+#why .wso {width:min(100%,78rem);margin:auto;padding:0 1.2rem;overflow:visible}
+#why .wtr {transform:none;transition:none;padding:.5rem 0}
+.pkw.ft {border:2px solid #dbb85d;box-shadow:0 0 0 1px #765a2c inset}
+.review-panel {max-width:46rem;margin:2rem auto;padding:2rem max(1.3rem,3vw);border-top:1px solid #887448}
+.review-panel h2 {font:500 clamp(1.8rem,4vw,2.8rem) var(--fd)}
+.review-panel p,.review-panel label,.review-panel small {display:block;margin:.8rem 0;font:1rem/1.5 var(--fb)}
+.review-panel textarea {width:100%;padding:.75rem;color:inherit;background:var(--bk2);border:1px solid #827257;font:inherit}
+.review-panel button,.review-panel a {display:inline-block;margin-top:.6rem;padding:.75rem;background:#ddc38b;color:#181610;border:0;font:600 .82rem var(--fu)}
+#hero {justify-content:flex-start}
+.hero-copy {margin-inline:0}
+#why .wso::before,#why .wso::after {width:.7rem}
+.track-controls[hidden] {display:none}
+@supports selector(::-webkit-scrollbar) {
+  .chip-track,.card-track {scrollbar-width:auto;scrollbar-color:auto}
+  .chip-track::-webkit-scrollbar,.card-track::-webkit-scrollbar {height:3px}
+  .chip-track::-webkit-scrollbar-track,.card-track::-webkit-scrollbar-track {background:transparent}
+  .chip-track::-webkit-scrollbar-thumb,.card-track::-webkit-scrollbar-thumb {background:#927950;border-radius:2px}
+}
