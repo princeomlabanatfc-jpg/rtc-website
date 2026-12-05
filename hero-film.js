@@ -114,34 +114,6 @@
     for (const type of ['wheel','pointerdown','keydown','touchend','pointerup']) {
       track.addEventListener(type, () => idleUntil.set(track, Date.now() + 4000), { passive: true });
     }
-    if (track.matches('.faq-cats')) continue;
-    const controls = document.createElement('div');
-    controls.className = 'track-controls';
-    for (const [step,label,arrow] of [[-1,'Previous','←'],[1,'Next','→']]) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = arrow;
-      button.setAttribute('aria-label', label + ' · ' + track.getAttribute('aria-label'));
-      button.onclick = () => {
-        idleUntil.set(track, Date.now()+12000);
-        advance(track, step);
-      };
-      controls.append(button);
-    }
-    track.after(controls);
-    function updateControls() { controls.hidden = track.scrollWidth <= track.clientWidth + 2; }
-    new ResizeObserver(updateControls).observe(track);
-    new MutationObserver(updateControls).observe(track, {childList:true, subtree:true, attributes:true, attributeFilter:['class','hidden']});
-    updateControls();
-  }
-  function advance(track, step) {
-    const cards = Array.from(track.children).filter(card => card.offsetWidth);
-    if (!cards.length || track.scrollWidth <= track.clientWidth + 2) return;
-    const distance = cards[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap);
-    let left = track.scrollLeft + step * distance;
-    if (step > 0 && track.scrollLeft >= track.scrollWidth - track.clientWidth - 3) left = 0;
-    if (step < 0 && track.scrollLeft <= 2) left = track.scrollWidth;
-    track.scrollTo({left, behavior: motion.matches ? 'instant' : 'smooth'});
   }
   // Reverse at the ends so filtered and interactive cards stay in DOM order.
   const drift = new WeakMap();
