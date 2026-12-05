@@ -245,3 +245,5 @@ dialog.sound-choice {position:fixed;inset:0;margin:auto;text-align:center;width:
 .film-navigation {display:flex;justify-content:space-between;margin-top:.3rem}
 .film-navigation button {min-height:40px;padding:.25rem .3rem;background:none;border:0;color:var(--gold);font:600 .85rem var(--fu)}
 .film-navigation button:disabled {opacity:.35}
+/* Leave room for the final film to align at the start like the first nine. */
+.film-rail::after {content:"";flex:0 0 max(0px,calc(100% - min(73vw,16.5rem) - 1rem));pointer-events:none}

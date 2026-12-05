@@ -36,6 +36,7 @@ function allItems(){return Object.values(MD).flat();}
 const dishSearch = document.getElementById('dish-search');
 let menuCategory = 'all';
 
+let photoPhaseStarted = false;
 function renderMenu() {
   const query = dishSearch.value.trim().toLowerCase();
   const categoryItems = menuCategory === 'all' ? allItems() : MD[menuCategory];
@@ -46,7 +47,7 @@ function renderMenu() {
   document.getElementById('mGrid').innerHTML = items.map(item => `
     <article class="menu-card">
       <div class="mim"><span class="dish-symbol" aria-hidden="true">${item.i}</span>
-        <img src="${item.img}" alt="" loading="lazy" decoding="async">
+        <img ${photoPhaseStarted ? 'src' : 'data-photo'}="${item.img}" alt="" loading="lazy" decoding="async">
       </div>
       <div class="dish-copy"><p>${item.c}</p><h3>${item.n}</h3><span>${item.d}</span></div>
     </article>`).join('');
@@ -131,17 +132,7 @@ document.querySelectorAll('.rv,.rvl,.rvr,.stg').forEach(el=>ro.observe(el));
 /* ═══════════════════════════════════════
    GALLERY FILTER
 ═══════════════════════════════════════ */
-function filterGal(cat,btn){
-  document.querySelectorAll('.gfb').forEach(b => {
-    b.classList.toggle('ac', b === btn);
-    b.setAttribute('aria-pressed', String(b === btn));
-  });
-  document.querySelectorAll('.gi').forEach(gi=>{
-    const show=cat==='all'||gi.dataset.c===cat;
-    gi.classList.toggle('hid',!show);
-    
-  });
-}
+
 
 /* ═══════════════════════════════════════
    NAV / MOBILE / THEME
@@ -432,24 +423,6 @@ document.querySelectorAll('.bg,.bo').forEach(btn=>{
   document.querySelectorAll('.rv,.rvl,.rvr').forEach(function(el){revObs.observe(el);});
   document.querySelectorAll('.sec').forEach(function(el){shimObs.observe(el);});
   document.querySelectorAll('.gold-line-draw').forEach(function(el){lineObs.observe(el);});
-})();
-
-/* ── FAVICON TAB BLINK when user switches tab ── */
-(function(){
-  var orig=document.title;
-  var blink=null;
-  var state=false;
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){
-      blink=setInterval(function(){
-        document.title=state?orig:'\uD83C\uDF7D\uFE0F RTC | Book Now \u2014 Free Tasting!';
-        state=!state;
-      },1500);
-    }else{
-      if(blink){clearInterval(blink);blink=null;}
-      document.title=orig;state=false;
-    }
-  });
 })();
 
 /* ── CUSTOM 404 CHECK ── */

@@ -81,11 +81,12 @@
       if (entry.isIntersecting) active.add(entry.target);
       else active.delete(entry.target);
     }
+    scheduleGlide();
   }, { threshold: .05 });
   const idleUntil = new WeakMap();
-  const tracks = '.gg,.eg,.pgrid,.mg,.lg,.tg3-grid,.cg,.faq-list,.wtr,.gfl,.mts,.faq-cats';
+  const tracks = '.eg,.pgrid,.mg,.lg,.tg3-grid,.cg,.faq-list,.wtr,.mts,.faq-cats';
   for (const track of document.querySelectorAll(tracks)) {
-    const compact = track.matches('.gfl,.mts,.faq-cats');
+    const compact = track.matches('.mts,.faq-cats');
     track.classList.add(compact ? 'chip-track' : 'card-track');
     let drag = null;
     let suppressClick = false;
@@ -118,7 +119,13 @@
   // Reverse at the ends so filtered and interactive cards stay in DOM order.
   const drift = new WeakMap();
   let previous = 0;
+  let frame = 0;
+  function scheduleGlide() {
+    if (!frame && active.size && !document.hidden && !motion.matches && !choice.open)
+      frame = requestAnimationFrame(glide);
+  }
   function glide(now) {
+    frame = 0;
     const elapsed = Math.min(48, now - (previous || now));
     previous = now;
     if (!document.hidden && !motion.matches && !choice.open) {
@@ -136,18 +143,26 @@
         drift.set(track, state);
       }
     }
-    requestAnimationFrame(glide);
+    scheduleGlide();
   }
-  requestAnimationFrame(glide);
+  document.addEventListener('visibilitychange',scheduleGlide);
+  motion.addEventListener('change',scheduleGlide);
+  choice.addEventListener('close',scheduleGlide);
   const slides = [...document.querySelectorAll('.ais .ai')];
   let slide = 0;
-  setInterval(() => {
-    const box = slides[0]?.parentElement.getBoundingClientRect();
-    if (!box?.height || box.bottom < 0 || box.top > innerHeight || document.hidden || motion.matches) return;
-    slides[slide].classList.remove('ac');
-    slide = (slide + 1) % slides.length;
-    slides[slide].classList.add('ac');
-  }, 4200);
+  let slideTimer, slidesVisible = false;
+  function syncSlides() {
+    clearInterval(slideTimer);
+    if (!slidesVisible || document.hidden || motion.matches) return;
+    slideTimer = setInterval(() => {
+      slides[slide].classList.remove('ac');
+      slide = (slide + 1) % slides.length;
+      slides[slide].classList.add('ac');
+    }, 4200);
+  }
+  new IntersectionObserver(([entry]) => { slidesVisible = entry.isIntersecting; syncSlides(); }).observe(slides[0].parentElement);
+  document.addEventListener('visibilitychange',syncSlides);
+  motion.addEventListener('change',syncSlides);
 })();
 
 (() => {
@@ -175,24 +190,134 @@
     event.preventDefault();
     move(event.key === 'ArrowRight' ? 1 : -1);
   });
-  const visibility = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const video = entry.target;
-      if (entry.isIntersecting) {
-        if (!video.hasAttribute('src')) video.src = video.dataset.src;
-      } else if (video.hasAttribute('src')) {
-        video.pause();
-        video.removeAttribute('src');
-        video.load();
-      }
-    }
-  });
   const videos = cards.map(card => card.querySelector('video'));
+  const hero = document.getElementById('rtc-film');
+  const soundDialog = document.querySelector('.sound-choice');
+  let photosReady = false;
+  let inView = false;
+  let near = false;
+  let current = null;
+  let userPaused = null;
+  let generation = 0;
+  let settleTimer;
+  function attach(video) {
+    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+  }
+  function deactivate() {
+    ++generation;
+    const old = current;
+    current = null;
+    if (old) old.pause();
+  }
+  function selectedVideo() {
+    const left = rail.getBoundingClientRect().left;
+    return videos.reduce((best, video) => Math.abs(video.getBoundingClientRect().left-left)
+      < Math.abs(best.getBoundingClientRect().left-left) ? video : best);
+  }
+  function selectFilm() {
+    if (!inView || !photosReady || document.hidden || soundDialog.open) { deactivate(); return; }
+    const video = selectedVideo();
+    if (video === current) return;
+    if (current && current !== video) userPaused = null;
+    deactivate();
+    current = video;
+    attach(video);
+    if (video === userPaused) return;
+    video.muted = !window.rtcSoundEnabled;
+    const token = generation;
+    video.play().catch(error => {
+      if (error.name !== 'NotAllowedError' || generation !== token || video.muted) return;
+      video.muted = true;
+      video.play().catch(() => {});
+    });
+  }
   videos.forEach(video => {
-    visibility.observe(video);
+    video.addEventListener('pause', () => { if (current === video && video.paused) userPaused = video; });
     video.addEventListener('play', () => {
-      for (const other of videos) if (other !== video) other.pause();
+      if (current !== video) { deactivate(); current = video; }
+      userPaused = null;
     });
   });
+  rail.addEventListener('scroll', () => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(selectFilm, 120);
+  }, {passive:true});
+  soundDialog.addEventListener('close', selectFilm);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    selectFilm();
+  }, {threshold:0.25}).observe(rail);
+
+  // Prepare only the lightweight MP4 headers, one at a time, near the film strip.
+  let cursor = 0, warming = false;
+  async function warmFilms() {
+    if (warming || !photosReady || !near || document.hidden || navigator.connection?.saveData) return;
+    warming = true;
+    while (cursor < videos.length && near && !document.hidden) {
+      const video = videos[cursor++];
+      if (video.readyState >= 1 || video === current) continue;
+      await new Promise(resolve => {
+        const finish = () => {
+          clearTimeout(timer);
+          video.removeEventListener('loadedmetadata', finish);
+          video.removeEventListener('error', finish);
+          if (video !== current && video.paused) {
+            video.removeAttribute('src');
+            video.preload = 'none';
+            video.load();
+          }
+          resolve();
+        };
+        const timer = setTimeout(finish, 7000);
+        video.addEventListener('loadedmetadata', finish);
+        video.addEventListener('error', finish);
+        video.preload = 'metadata';
+        attach(video);
+      });
+    }
+    warming = false;
+  }
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    warmFilms();
+  }, {rootMargin:'350px 0px'}).observe(rail);
+  document.addEventListener('visibilitychange', () => { selectFilm(); warmFilms(); });
+  async function loadPhotos() {
+    photoPhaseStarted = true;
+    const jobs = new Map();
+    function queue(url, apply) {
+      if (!jobs.has(url)) jobs.set(url, []);
+      jobs.get(url).push(apply);
+    }
+    for (const img of document.querySelectorAll('img[data-photo]')) {
+      queue(img.dataset.photo, () => { img.src = img.dataset.photo; });
+    }
+    for (const item of allItems()) queue(item.img, () => {});
+    for (const video of videos) queue(video.dataset.poster, () => { video.poster = video.dataset.poster; });
+    const items = jobs.entries();
+    async function worker() {
+      for (const [url, apply] of items) {
+        if (document.hidden) await new Promise(resolve => document.addEventListener('visibilitychange',resolve,{once:true}));
+        const image = new Image();
+        await new Promise(done => { image.onload = image.onerror = done; image.src = url; });
+        apply.forEach(fn => fn());
+      }
+    }
+    await Promise.all([worker(),worker(),worker()]);
+    photosReady = true;
+    selectFilm();
+    warmFilms();
+  }
+  let started = false;
+  function startPhotos() {
+    if (started) return;
+    started = true;
+    clearTimeout(fallback);
+    loadPhotos();
+  }
+  const fallback = setTimeout(startPhotos, 4500);
+  hero.addEventListener('loadeddata',startPhotos,{once:true});
+  hero.addEventListener('error',startPhotos,{once:true});
+  if (hero.readyState >= 2 || hero.error) startPhotos();
   updateButtons();
 })();
