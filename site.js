@@ -170,6 +170,19 @@ function setMobileNav(open) {
   menuButton.classList.toggle('op', open);
   menuButton.setAttribute('aria-expanded', String(open));
 }
+for (const link of document.querySelectorAll('#mm a[href^="#"], #nav a[href^="#"], #sn a[href^="#"]')) {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(link.hash.slice(1));
+    if (!section) return;
+    event.preventDefault();
+    closeMob();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    section.tabIndex = -1;
+    section.focus({preventScroll:true});
+    section.scrollIntoView({block:'start', behavior:'instant'});
+  });
+}
 function toggleMob() { setMobileNav(mobileNav.inert); }
 function closeMob() { setMobileNav(false); }
 mobileNav.addEventListener('keydown', event => {

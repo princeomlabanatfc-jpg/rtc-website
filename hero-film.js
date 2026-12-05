@@ -27,13 +27,24 @@
     } catch { draft.select(); status.textContent = 'Your review is selected. Use Copy on your device.'; }
   });
   setSound(saved === 'on');
-  choice.hidden = saved !== null;
+  if (saved === null) {
+    const intro = document.querySelector('.intro-mark');
+    const showChoice = () => { if (saved === null && !choice.open) choice.showModal(); };
+    if (motion.matches) showChoice();
+    else intro.addEventListener('animationend', event => {
+      if (event.animationName === 'intro-exit') showChoice();
+    });
+    // Also works if the intro animation ended before this deferred file loaded.
+    if (!motion.matches) setTimeout(() => { if (saved === null) showChoice(); }, 2700);
+  }
+  choice.addEventListener('cancel', event => event.preventDefault());
   choice.addEventListener('click', event => {
     const value = event.target.dataset.sound;
     if (!value) return;
     try { sessionStorage.setItem('rtc-sound', value); } catch {}
     setSound(value === 'on');
-    choice.hidden = true;
+    saved = value;
+    choice.close();
     syncFilm();
   });
   document.addEventListener('play', event => {
@@ -72,9 +83,9 @@
     }
   }, { threshold: .05 });
   const idleUntil = new WeakMap();
-  const tracks = '.gg,.eg,.pgrid,.mg,.lg,.chef-grid,.tg3-grid,.cg,.faq-list,.wtr,.faq-trust,.gfl,.mts,.faq-cats';
+  const tracks = '.gg,.eg,.pgrid,.mg,.lg,.chef-grid,.tg3-grid,.cg,.faq-list,.wtr,.gfl,.mts,.faq-cats';
   for (const track of document.querySelectorAll(tracks)) {
-    const compact = track.matches('.gfl,.mts,.faq-cats,.faq-trust');
+    const compact = track.matches('.gfl,.mts,.faq-cats');
     track.classList.add(compact ? 'chip-track' : 'card-track');
     let drag = null;
     let suppressClick = false;
@@ -100,9 +111,10 @@
     track.tabIndex = 0;
     track.setAttribute('aria-label', track.closest('section').querySelector('h2').textContent);
     observer.observe(track);
-    for (const type of ['wheel','pointerdown','keydown','scroll']) {
-      track.addEventListener(type, () => idleUntil.set(track, Date.now() + (type === 'scroll' ? 4000 : 12000)), { passive: true });
+    for (const type of ['wheel','pointerdown','keydown','touchend','pointerup']) {
+      track.addEventListener(type, () => idleUntil.set(track, Date.now() + 4000), { passive: true });
     }
+    if (track.matches('.faq-cats')) continue;
     const controls = document.createElement('div');
     controls.className = 'track-controls';
     for (const [step,label,arrow] of [[-1,'Previous','←'],[1,'Next','→']]) {
@@ -131,13 +143,30 @@
     if (step < 0 && track.scrollLeft <= 2) left = track.scrollWidth;
     track.scrollTo({left, behavior: motion.matches ? 'instant' : 'smooth'});
   }
-  setInterval(() => {
-    if (motion.matches || document.hidden) return;
-    for (const track of active) {
-      if (track.matches(':focus-within') || Date.now() < (idleUntil.get(track) || 0)) continue;
-      advance(track, 1);
+  // Reverse at the ends so filtered and interactive cards stay in DOM order.
+  const drift = new WeakMap();
+  let previous = 0;
+  function glide(now) {
+    const elapsed = Math.min(48, now - (previous || now));
+    previous = now;
+    if (!document.hidden && !motion.matches && !choice.open) {
+      for (const track of active) {
+        const limit = track.scrollWidth - track.clientWidth;
+        if (limit < 2 || track.matches(':active') || track.querySelector(':focus-visible,.flipped,.faq-item.open') ||
+            Date.now() < (idleUntil.get(track) || 0)) continue;
+        const state = drift.get(track) || {direction:1, remainder:0};
+        if (track.scrollLeft >= limit - 1) state.direction = -1;
+        if (track.scrollLeft <= 1) state.direction = 1;
+        state.remainder += elapsed * (track.classList.contains('chip-track') ? .032 : .064);
+        const step = Math.floor(state.remainder);
+        state.remainder -= step;
+        if (step) track.scrollLeft += state.direction * step;
+        drift.set(track, state);
+      }
     }
-  }, 6000);
+    requestAnimationFrame(glide);
+  }
+  requestAnimationFrame(glide);
   const slides = [...document.querySelectorAll('.ais .ai')];
   let slide = 0;
   setInterval(() => {

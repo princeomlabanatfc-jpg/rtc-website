@@ -186,3 +186,34 @@ a[href], button, [onclick] { cursor: pointer; }
   .chip-track::-webkit-scrollbar-track,.card-track::-webkit-scrollbar-track {background:transparent}
   .chip-track::-webkit-scrollbar-thumb,.card-track::-webkit-scrollbar-thumb {background:#927950;border-radius:2px}
 }
+#events .ff {overflow:hidden;padding:0 1.15rem 1rem}
+.occasion-photo {width:calc(100% + 2.3rem);height:56%;margin:0 -1.15rem .85rem;display:block;object-fit:cover}
+#events .fct {background:#1a1713db;color:#f0d59a;padding:.25rem .5rem}
+#events .fcn {font-size:1.08rem;margin-top:0}
+#events .fch {bottom:.55rem}
+.card-track,.chip-track {scroll-snap-type:none!important;scroll-behavior:auto}
+.card-track .fc {touch-action:pan-x pan-y}
+#faq .faq-trust {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem;max-width:48rem;margin:0 auto 1rem}
+#faq .faq-trust-item {grid-column:span 2;justify-content:center;text-align:center;white-space:normal;letter-spacing:.055em;font-size:clamp(.59rem,1.55vw,.74rem);padding:.42rem .22rem;line-height:1.32}
+#faq .faq-trust-item:nth-child(4){grid-column:2/span 2}
+#faq .faq-cats {scrollbar-width:none}
+#faq .faq-cats::-webkit-scrollbar {display:none}
+.intro-mark {overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#302a1f,#100f0e 68%);animation-duration:2.5s}
+.intro-mark::before {content:"";position:absolute;z-index:-1;inset:-65%;background:conic-gradient(from 30deg,transparent 18%,#c99f4c25 24%,transparent 30%,transparent 62%,#b997592b 68%,transparent 74%);animation:rtc-light 2.5s ease-out both}
+.intro-mark span {color:transparent;background:linear-gradient(110deg,#ac8139 12%,#f4df9e 37%,#fff5cf 46%,#cca355 60%,#efcf90 80%);background-size:230% 100%;background-clip:text;animation:rtc-reveal 2.45s both}
+.intro-mark small {animation:rtc-signature 1.6s both}
+@keyframes rtc-light {from{transform:rotate(-45deg) scale(.8)}to{transform:rotate(40deg) scale(1.15)}}
+@keyframes rtc-reveal {0%{opacity:0;transform:translateY(.12em);filter:blur(5px)}28%{opacity:1;transform:none;filter:none}100%{background-position:100% center}}
+@keyframes rtc-signature {0%,25%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:none}}
+dialog.sound-choice {position:fixed;inset:0;margin:auto;text-align:center;width:min(24rem,calc(100% - 2.5rem));height:fit-content;padding:2rem 1.25rem;background:linear-gradient(150deg,#28251e,#161614);color:#fff4dc;border:1px solid #867047;border-radius:.5rem}
+.sound-choice::backdrop {background:#080908bf;backdrop-filter:blur(5px)}
+.sound-choice[open]{animation:rtc-dialog .32s ease-out}
+.sound-choice h2 {font:500 1.85rem var(--fd)}
+.sound-choice p {margin:.65rem 0 1.25rem;line-height:1.5}
+.sound-choice [data-sound=on]{background:#e2c488;color:#1a1810}
+.sound-bars {display:flex;justify-content:center;align-items:center;gap:4px;height:26px;margin-bottom:.8rem}
+.sound-bars i {width:3px;height:22px;background:#e2c488;animation:rtc-bars 1s ease-in-out infinite alternate}
+.sound-bars i:nth-child(even){animation-delay:-.7s}.sound-bars i:nth-child(3){animation-delay:-.4s}
+@keyframes rtc-bars{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes rtc-dialog{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sound-bars i,.sound-choice[open]{animation:none}}
