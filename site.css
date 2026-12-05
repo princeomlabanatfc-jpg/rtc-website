@@ -146,10 +146,11 @@ a[href], button, [onclick] { cursor: pointer; }
 #inquiry .iqf {padding:clamp(1rem,2vw,1.8rem)}
 #inquiry .iqf .fg {margin-bottom:.55rem}
 #inquiry .iqf textarea {min-height:4rem}
-/* Film-led opening, with a complete landscape frame above the mobile copy. */
+/* Preserve the full portrait film and use a softened still to fill wide screens. */
 #hero {display:flex;align-items:center;min-height:clamp(30rem,56vw,51rem);padding:4rem max(4vw,calc((100vw - 1380px)/2));background:#090e18}
 #hero .hero-media {position:absolute;inset:0;z-index:-1}
-#hero .hero-media video {width:100%;height:100%;object-fit:cover;margin:0}
+#hero .hero-media::before {content:"";position:absolute;inset:-25px;background:linear-gradient(#18141175,#14120ed9),url("images/rtc-event-poster.webp") center/cover;filter:blur(18px)}
+#hero .hero-media video {position:relative;width:100%;height:100%;object-fit:contain;object-position:76% center;margin:0}
 #hero .hero-media::after {display:block;height:100%;background:linear-gradient(90deg,#080e17e8,rgba(8,14,23,.57) 38%,transparent 75%)}
 .hero-copy {width:min(40%,36rem)}
 .intro-mark {background:radial-gradient(ellipse at 50% 45%,#29261d,#111310 68%);animation:intro-exit 2.45s both;pointer-events:none}
@@ -158,7 +159,12 @@ a[href], button, [onclick] { cursor: pointer; }
 .intro-mark::after {content:"";width:5rem;height:1px;background:#d2b37a;justify-self:center;margin-top:1.4rem;animation:brand-line 1.75s ease both}
 @keyframes brand-line {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes intro-exit {0%,77%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media(max-width:768px){#hero{min-height:0;padding:clamp(10.4rem,51vw,24rem) 1.35rem 1.7rem}#hero .hero-media video{height:auto;aspect-ratio:16/9;object-fit:contain}#hero .hero-media::after{height:56.25vw;background:linear-gradient(transparent 55%,#090e18)}.hero-copy{width:100%}}
+@media(max-width:768px){
+  #hero {min-height:clamp(32rem,calc(100svh - 122px),51rem);align-items:flex-end;padding:2rem 1.35rem}
+  #hero .hero-media video {object-position:center;aspect-ratio:auto}
+  #hero .hero-media::after {height:100%;background:linear-gradient(180deg,transparent 26%,#090e1878 51%,#090e18f5)}
+  .hero-copy {width:100%}
+}
 @media(prefers-reduced-motion:reduce){.intro-mark{display:none}}
 *::-webkit-scrollbar:horizontal {height:3px}
 .card-track,.chip-track {scrollbar-width:thin;scrollbar-color:#937b4c transparent;user-select:none}

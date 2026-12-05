@@ -1,16 +1,3 @@
-
-/* ═══ VIDEO CLICK TO PLAY ═══ */
-function playRTCVideo(){
-  var thumb=document.getElementById('vthumbs');
-  var wrap=document.getElementById('vframe-wrap');
-  var frame=document.getElementById('rtcVideoFrame');
-  if(!frame)return;
-  frame.src=frame.getAttribute('data-src');
-  if(thumb)thumb.style.display='none';
-  if(wrap)wrap.style.display='block';
-}
-
-
 /* ═══ SHOW SCROLL ARROW ON MOBILE ═══ */
 (function(){
   function checkArrow(){

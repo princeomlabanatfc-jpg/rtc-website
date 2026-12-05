@@ -4,7 +4,7 @@
   const choice = document.querySelector('.sound-choice');
   function setSound(enabled) {
     window.rtcSoundEnabled = enabled;
-    document.querySelectorAll('video,audio').forEach(media => { media.muted = !enabled; });
+    document.querySelectorAll('video,audio').forEach(media => { media.muted = media === film || !enabled; });
   }
   let saved = null;
   try { saved = sessionStorage.getItem('rtc-sound'); } catch {}
