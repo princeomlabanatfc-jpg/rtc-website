@@ -127,8 +127,6 @@ document.querySelectorAll('.rv,.rvl,.rvr,.stg').forEach(el=>ro.observe(el));
 /* ═══════════════════════════════════════
    TASTING SLIDESHOW
 ═══════════════════════════════════════ */
-let tIdx=0;const tSlides=[document.getElementById('ts0'),document.getElementById('ts2')].filter(Boolean);
-if(tSlides.length)setInterval(()=>{tSlides[tIdx].classList.remove('ac');tIdx=(tIdx+1)%tSlides.length;tSlides[tIdx].classList.add('ac');},3200);
 
 /* ═══════════════════════════════════════
    GALLERY FILTER

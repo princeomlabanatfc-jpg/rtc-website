@@ -4,7 +4,7 @@
   const choice = document.querySelector('.sound-choice');
   function setSound(enabled) {
     window.rtcSoundEnabled = enabled;
-    document.querySelectorAll('video,audio').forEach(media => { media.muted = media === film || !enabled; });
+    document.querySelectorAll('video:not(.event-film video),audio').forEach(media => { media.muted = media === film || !enabled; });
   }
   let saved = null;
   try { saved = sessionStorage.getItem('rtc-sound'); } catch {}
@@ -48,7 +48,7 @@
     syncFilm();
   });
   document.addEventListener('play', event => {
-    if (event.target instanceof HTMLMediaElement && !window.rtcSoundEnabled) event.target.muted = true;
+    if (event.target instanceof HTMLMediaElement && !event.target.closest('.event-film') && !window.rtcSoundEnabled) event.target.muted = true;
   }, true);
   let visible = false;
   function syncFilm() {
@@ -148,4 +148,51 @@
     slide = (slide + 1) % slides.length;
     slides[slide].classList.add('ac');
   }, 4200);
+})();
+
+(() => {
+  const rail = document.querySelector('.film-rail');
+  const cards = [...rail.querySelectorAll('.event-film')];
+  const previous = document.getElementById('film-previous');
+  const next = document.getElementById('film-next');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function move(direction) {
+    const left = rail.getBoundingClientRect().left;
+    const offsets = cards.map(card => card.getBoundingClientRect().left - left);
+    const delta = direction > 0 ? offsets.find(x => x > 3) : offsets.reverse().find(x => x < -3);
+    if (delta !== undefined) rail.scrollBy({left:delta, behavior:reduceMotion.matches ? 'instant' : 'smooth'});
+  }
+  function updateButtons() {
+    previous.disabled = rail.scrollLeft < 2;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+  }
+  previous.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  rail.addEventListener('scroll', updateButtons, {passive:true});
+  new ResizeObserver(updateButtons).observe(rail);
+  rail.addEventListener('keydown', event => {
+    if (event.target !== rail || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        if (!video.hasAttribute('src')) video.src = video.dataset.src;
+      } else if (video.hasAttribute('src')) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+    }
+  });
+  const videos = cards.map(card => card.querySelector('video'));
+  videos.forEach(video => {
+    visibility.observe(video);
+    video.addEventListener('play', () => {
+      for (const other of videos) if (other !== video) other.pause();
+    });
+  });
+  updateButtons();
 })();
