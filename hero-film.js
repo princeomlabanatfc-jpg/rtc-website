@@ -51,8 +51,14 @@
     if (event.target instanceof HTMLMediaElement && !event.target.closest('.event-film') && !window.rtcSoundEnabled) event.target.muted = true;
   }, true);
   let visible = false;
+  let filmLoaded = false;
   function syncFilm() {
     if (visible && !document.hidden && !motion.matches && !navigator.connection?.saveData) {
+      if (!filmLoaded) {
+        for (const source of film.querySelectorAll('source[data-src]')) source.src = source.dataset.src;
+        filmLoaded = true;
+        film.load();
+      }
       film.play().catch(() => { if (!film.muted && visible) { film.muted = true; film.play().catch(() => {}); } });
     } else film.pause();
   }
@@ -61,6 +67,7 @@
     syncFilm();
   }).observe(film);
   motion.addEventListener('change', syncFilm);
+  navigator.connection?.addEventListener('change', syncFilm);
   document.addEventListener('visibilitychange', syncFilm);
 
   document.querySelectorAll('.fc').forEach(card => {
@@ -340,6 +347,6 @@
   const fallback = setTimeout(startPhotos, 4500);
   hero.addEventListener('loadeddata',startPhotos,{once:true});
   hero.addEventListener('error',startPhotos,{once:true});
-  if (hero.readyState >= 2 || hero.error) startPhotos();
+  if (hero.readyState >= 2 || hero.error || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) startPhotos();
   updateButtons();
 })();
