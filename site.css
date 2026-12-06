@@ -146,7 +146,7 @@ a[href], button, [onclick] { cursor: pointer; }
 #inquiry .iqf {padding:clamp(1rem,2vw,1.8rem)}
 #inquiry .iqf .fg {margin-bottom:.55rem}
 #inquiry .iqf textarea {min-height:4rem}
-/* Fill the hero with the courtyard tour and shade the area behind the text. */
+/* Fill the banner with the RTC film and shade the area behind the text. */
 #hero {display:flex;align-items:center;min-height:clamp(30rem,56vw,51rem);padding:4rem max(4vw,calc((100vw - 1380px)/2));background:#090e18}
 #hero .hero-media {position:absolute;inset:0;z-index:-1}
 #hero .hero-media video {position:relative;width:100%;height:100%;object-fit:cover;object-position:center;margin:0}
